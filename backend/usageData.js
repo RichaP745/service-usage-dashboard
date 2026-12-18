@@ -4,6 +4,8 @@ const path = require('path');
 
 const DATA_FILE = path.join(__dirname, 'data', 'service-usage.json');
 const REQUIRED_FIELDS = ['date', 'service', 'region', 'requests', 'errors', 'p95_ms', 'cost_usd'];
+// This source label is unmatched; keep its raw row but exclude it from dashboard data.
+const EXCLUDED_SERVICE_LABELS = new Set(['Payments-API']);
 
 /** Check both the YYYY-MM-DD shape and whether the date exists on the calendar. */
 function isValidDate(value) {
@@ -58,7 +60,7 @@ function getUsageRecords() {
 
   if (!Array.isArray(parsed)) throw new Error('Usage data must be a JSON array.');
   parsed.forEach(validateRecord);
-  return parsed;
+  return parsed.filter((record) => !EXCLUDED_SERVICE_LABELS.has(record.service));
 }
 
 /** Return sorted service names for the dashboard's filter menu. */

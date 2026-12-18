@@ -68,7 +68,7 @@ Unknown paths return HTTP 404. Invalid or unreadable data returns a generic HTTP
 
 ## Data note
 
-`backend/data/service-usage.json` contains 30 days for eight services. I corrected two clear data issues in the supplied file: the October 19 record with 588,035 requests was labeled `Payments-API`, while its traffic profile matched the missing `web-gateway` record for that day; and an identical `payments-api` record for October 12 was duplicated. After those corrections, the data contains 240 records with one record per service per day. The original downloaded file should remain unmodified outside the repository.
+`backend/data/service-usage.json` matches the supplied file except that one exact duplicate `payments-api` row for October 12 was removed, leaving 240 source rows. One October 19 row has the unmatched label `Payments-API`; its raw record is retained, but `usageData.js` excludes that label from API results and service options instead of merging or reclassifying it. The dashboard therefore receives 239 records for eight service labels. The original downloaded file remains unmodified.
 
 ## Project structure
 

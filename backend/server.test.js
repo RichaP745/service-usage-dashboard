@@ -21,22 +21,29 @@ async function getJson(path) {
   return { response, body: await response.json() };
 }
 
-test('serves all supplied usage records across the eight services', async () => {
+test('excludes the unmatched label and serves the remaining unique records', async () => {
   const { response, body } = await getJson('/api/usage');
   assert.equal(response.status, 200);
-  assert.equal(body.length, 240);
+  assert.equal(body.length, 239);
   assert.equal(new Set(body.map((record) => record.service)).size, 8);
-  assert.equal(new Set(body.map((record) => `${record.service}|${record.date}|${record.region}`)).size, 240);
+  assert.equal(new Set(body.map((record) => `${record.service}|${record.date}|${record.region}`)).size, 239);
   assert.ok(body.every((record) => record.service !== 'Payments-API'));
+});
+
+test('omits the unmatched label from the service filter options', async () => {
+  const { response, body } = await getJson('/api/services');
+  assert.equal(response.status, 200);
+  assert.equal(body.length, 8);
+  assert.ok(!body.includes('Payments-API'));
 });
 
 test('filters usage records by service and inclusive date range', async () => {
   const query = '?service=web-gateway&startDate=2026-10-19&endDate=2026-10-20';
   const { response, body } = await getJson(`/api/usage${query}`);
   assert.equal(response.status, 200);
-  assert.equal(body.length, 2);
+  assert.equal(body.length, 1);
   assert.ok(body.every((record) => record.service === 'web-gateway'));
-  assert.deepEqual(body.map((record) => record.date), ['2026-10-19', '2026-10-20']);
+  assert.deepEqual(body.map((record) => record.date), ['2026-10-20']);
 });
 
 test('returns summary totals for the same service and date filters', async () => {
